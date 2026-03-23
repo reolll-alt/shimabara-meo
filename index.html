@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>島原大門邸 MEO投稿ジェネレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1410;--ink2:#4a4035;--ink3:#8a7a6a;
+  --paper:#faf8f4;--paper2:#f3efe8;--paper3:#e8e0d0;
+  --gold:#b8860b;--gold2:#d4a843;--red:#8b2020;
+  --border:#d4c8b0;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--paper);color:var(--ink);font-size:14px;}
+.header{background:var(--ink);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--gold);}
+.header-title{font-family:'Noto Serif JP',serif;font-size:16px;color:var(--paper);letter-spacing:.1em;}
+.header-sub{font-size:10px;color:var(--gold2);letter-spacing:.15em;margin-top:2px;}
+.badge{background:var(--gold);color:var(--ink);font-size:9px;font-weight:500;padding:3px 8px;border-radius:2px;letter-spacing:.1em;}
+.container{max-width:820px;margin:0 auto;padding:20px 16px;}
+.section-label{font-size:10px;font-weight:500;letter-spacing:.2em;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.card{background:#fff;border:1px solid var(--border);border-radius:4px;padding:18px;margin-bottom:14px;}
+.selector-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;}
+.selector-btn{background:var(--paper2);border:1px solid var(--border);border-radius:3px;padding:9px 6px;font-family:'Noto Sans JP',sans-serif;font-size:11px;color:var(--ink2);cursor:pointer;text-align:center;transition:all .15s;line-height:1.5;}
+.selector-btn:hover{border-color:var(--gold);color:var(--ink);}
+.selector-btn.active{background:var(--ink);border-color:var(--ink);color:var(--paper);}
+.selector-btn .icon{font-size:15px;display:block;margin-bottom:2px;}
+.add-info{width:100%;min-height:64px;background:var(--paper2);border:1px solid var(--border);border-radius:3px;padding:9px 12px;font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink);resize:vertical;outline:none;transition:border-color .15s;}
+.add-info:focus{border-color:var(--gold);}
+.add-info::placeholder{color:var(--ink3);}
+.gen-btn{width:100%;background:var(--ink);color:var(--paper);border:none;border-radius:3px;padding:14px;font-family:'Noto Serif JP',serif;font-size:14px;letter-spacing:.2em;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.gen-btn:hover:not(:disabled){background:var(--gold);color:var(--ink);}
+.gen-btn:disabled{background:var(--paper3);color:var(--ink3);cursor:not-allowed;}
+.hint{font-size:11px;color:var(--ink3);margin-top:6px;line-height:1.7;}
+.output-box{display:none;margin-top:16px;}
+.output-box.visible{display:block;}
+.output-inner{background:var(--paper2);border:1px solid var(--border);border-radius:3px;padding:18px;position:relative;min-height:60px;}
+.output-text{font-size:13px;line-height:2.1;color:var(--ink);white-space:pre-wrap;font-family:'Noto Sans JP',sans-serif;}
+.copy-btn{display:none;position:absolute;top:10px;right:10px;background:var(--ink);color:var(--paper);border:none;border-radius:2px;padding:5px 12px;font-size:11px;font-family:'Noto Sans JP',sans-serif;letter-spacing:.1em;cursor:pointer;transition:background .15s;}
+.copy-btn:hover{background:var(--gold);color:var(--ink);}
+.char-count{text-align:right;font-size:11px;color:var(--ink3);margin-top:6px;}
+.char-count.over{color:var(--red);}
+.error-msg{color:var(--red);font-size:12px;line-height:1.8;}
+.loading-wrap{display:none;align-items:center;gap:10px;padding:8px 0;color:var(--ink3);font-size:12px;}
+.loading-wrap.active{display:flex;}
+.dot-pulse{display:flex;gap:4px;align-items:center;}
+.dot-pulse span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:dp 1.2s infinite;}
+.dot-pulse span:nth-child(2){animation-delay:.2s;}
+.dot-pulse span:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+.how-banner{background:#2d2318;border:1px solid var(--gold);border-radius:4px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:flex-start;gap:14px;}
+.how-icon{font-size:20px;flex-shrink:0;margin-top:1px;}
+.how-text{font-size:12px;color:#c8bca8;line-height:1.8;}
+.how-text strong{color:var(--gold2);}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">島原大門邸 ── MEO 投稿ジェネレーター</div>
+    <div class="header-sub">Google MAP Post Creator · Powered by Claude AI</div>
+  </div>
+  <div class="badge">STAFF TOOL</div>
+</div>
+
+<div class="container">
+
+  <div class="how-banner">
+    <div class="how-icon">✦</div>
+    <div class="how-text">
+      <strong>使い方：</strong>①〜④の条件を選んで「投稿文を生成する」を押すだけ。<br>
+      APIキーや特別な設定は一切不要です。スタッフ全員がそのままご利用いただけます。
+    </div>
+  </div>
+
+  <!-- 01 投稿タイプ -->
+  <div class="card">
+    <div class="section-label">01 · 投稿タイプを選ぶ</div>
+    <div class="selector-grid" id="type-grid">
+      <button class="selector-btn active" data-val="最新情報" onclick="sel(this,'type-grid')"><span class="icon">📢</span>最新情報</button>
+      <button class="selector-btn" data-val="特典・オファー" onclick="sel(this,'type-grid')"><span class="icon">🎁</span>特典・オファー</button>
+      <button class="selector-btn" data-val="イベント" onclick="sel(this,'type-grid')"><span class="icon">🎉</span>イベント</button>
+      <button class="selector-btn" data-val="季節の観光情報" onclick="sel(this,'type-grid')"><span class="icon">🌸</span>季節の観光情報</button>
+    </div>
+  </div>
+
+  <!-- 02 テーマ -->
+  <div class="card">
+    <div class="section-label">02 · メインテーマを選ぶ</div>
+    <div class="selector-grid" id="theme-grid">
+      <button class="selector-btn active" data-val="ペット（大型犬OK）" onclick="sel(this,'theme-grid')"><span class="icon">🐾</span>ペット宿</button>
+      <button class="selector-btn" data-val="新選組・島原の歴史と雰囲気" onclick="sel(this,'theme-grid')"><span class="icon">🏯</span>歴史・コンセプト</button>
+      <button class="selector-btn" data-val="嵐山・観光地へのアクセスの良さ" onclick="sel(this,'theme-grid')"><span class="icon">🚆</span>アクセス・立地</button>
+      <button class="selector-btn" data-val="全室キッチン付き・長期滞在・家族向け" onclick="sel(this,'theme-grid')"><span class="icon">🍳</span>キッチン・長期滞在</button>
+      <button class="selector-btn" data-val="温泉（誠の湯）徒歩1分・入浴券プレゼント" onclick="sel(this,'theme-grid')"><span class="icon">♨️</span>温泉・おもてなし</button>
+      <button class="selector-btn" data-val="デザイナーズ客室・和モダンな空間" onclick="sel(this,'theme-grid')"><span class="icon">🏮</span>客室・デザイン</button>
+      <button class="selector-btn" data-val="阿闍梨餅プレゼント・UCCコーヒー・タクシー迎車などの特典" onclick="sel(this,'theme-grid')"><span class="icon">🎀</span>ウェルカム特典</button>
+      <button class="selector-btn" data-val="インバウンド向け・3ヶ国語対応（日英中）" onclick="sel(this,'theme-grid')"><span class="icon">🌏</span>インバウンド</button>
+    </div>
+  </div>
+
+  <!-- 03 シーズン -->
+  <div class="card">
+    <div class="section-label">03 · シーズンを選ぶ</div>
+    <div class="selector-grid" id="season-grid">
+      <button class="selector-btn active" data-val="通年" onclick="sel(this,'season-grid')"><span class="icon">♾️</span>通年</button>
+      <button class="selector-btn" data-val="春・桜・花見シーズン（3〜4月）" onclick="sel(this,'season-grid')"><span class="icon">🌸</span>春・花見</button>
+      <button class="selector-btn" data-val="GW・ゴールデンウィーク（5月）" onclick="sel(this,'season-grid')"><span class="icon">🎏</span>GW</button>
+      <button class="selector-btn" data-val="夏・祇園祭・五山送り火（7〜8月）" onclick="sel(this,'season-grid')"><span class="icon">🎆</span>夏・祭り</button>
+      <button class="selector-btn" data-val="秋の紅葉シーズン（10〜11月）" onclick="sel(this,'season-grid')"><span class="icon">🍁</span>秋・紅葉</button>
+      <button class="selector-btn" data-val="冬・年末年始・初詣（12〜1月）" onclick="sel(this,'season-grid')"><span class="icon">❄️</span>冬・年末年始</button>
+      <button class="selector-btn" data-val="バレンタイン・カップル旅行（2月）" onclick="sel(this,'season-grid')"><span class="icon">💝</span>バレンタイン</button>
+    </div>
+  </div>
+
+  <!-- 04 ターゲット -->
+  <div class="card">
+    <div class="section-label">04 · ターゲット客層を選ぶ</div>
+    <div class="selector-grid" id="target-grid">
+      <button class="selector-btn active" data-val="カップル・記念日旅行" onclick="sel(this,'target-grid')"><span class="icon">💑</span>カップル</button>
+      <button class="selector-btn" data-val="ファミリー（子連れ・家族旅行）" onclick="sel(this,'target-grid')"><span class="icon">👨‍👩‍👧</span>ファミリー</button>
+      <button class="selector-btn" data-val="ペット連れ（特に大型犬）" onclick="sel(this,'target-grid')"><span class="icon">🐕</span>ペット連れ</button>
+      <button class="selector-btn" data-val="外国人観光客（インバウンド）" onclick="sel(this,'target-grid')"><span class="icon">✈️</span>インバウンド</button>
+      <button class="selector-btn" data-val="一人旅・ソロトラベラー" onclick="sel(this,'target-grid')"><span class="icon">🧳</span>一人旅</button>
+      <button class="selector-btn" data-val="長期滞在・ワーケーション" onclick="sel(this,'target-grid')"><span class="icon">💻</span>長期滞在</button>
+    </div>
+  </div>
+
+  <!-- 05 追加情報 -->
+  <div class="card">
+    <div class="section-label">05 · 追加情報（任意）</div>
+    <textarea class="add-info" id="extra-info"
+      placeholder="例：4月限定で阿闍梨餅2個プレゼント実施中 / 朝食無料プランを新設 / 近隣で祭りイベント開催 など&#10;※ 空欄でも生成できます"></textarea>
+    <div class="hint">具体的なキャンペーン・新サービス・周辺イベントを入れると投稿の精度が上がります</div>
+  </div>
+
+  <button class="gen-btn" id="gen-btn" onclick="generate()">
+    <span>✦</span><span>Google MAP 投稿文を生成する</span><span>✦</span>
+  </button>
+
+  <!-- Output -->
+  <div class="output-box" id="output-box">
+    <div class="card" style="margin-top:16px;">
+      <div class="section-label">生成された投稿文</div>
+      <div class="output-inner">
+        <button class="copy-btn" id="copy-btn" onclick="copyPost()">コピー</button>
+        <div id="loading-wrap" class="loading-wrap">
+          <div class="dot-pulse"><span></span><span></span><span></span></div>
+          <span>Claude が投稿文を作成中...</span>
+        </div>
+        <div class="output-text" id="output-text"></div>
+        <div class="error-msg" id="error-msg"></div>
+        <div class="char-count" id="char-count"></div>
+      </div>
+      <div class="hint" style="margin-top:10px;">
+        ✦ 日付・金額・固有名詞は実際の情報に合わせて修正してください<br>
+        ✦ Google MAP投稿の最適文字数：300〜500文字（上限 1,500文字）
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const HOTEL = `【ホテル基本情報】
+施設名：Ayanishiki 島原大門邸
+コンセプト：百人百様の旅。新選組ゆかりの地・島原に宿泊する、全3室限定の京都デザイナーズホテル
+所在地：京都市 JR丹波口駅より徒歩5分（京都駅から2駅）、JR梅小路京都西駅より徒歩10分
+
+【アクセス・立地】
+嵐山まで嵐電直通5駅12分 / 京都水族館 徒歩14分 / 京都鉄道博物館 徒歩12分
+西本願寺 徒歩13分 / 東寺 バス15分 / 温泉「誠の湯」徒歩1分 / 京都市中央市場 徒歩1分
+
+【客室】全3室
+1階：ツイン40㎡・信楽焼浴槽・竹テラス付き
+2階西：ツイン25㎡・茶室テイスト・床の間・西向き（恋愛運・金運UP）
+2階東：ツイン21㎡・陽光が差し込む東向き（健康運・仕事運UP）
+全室ミニキッチン・WiFi・バス・トイレ完備
+
+【強み・ユニークポイント】
+大型犬を含むペット宿泊可能（犬用グッズ完備）
+阿闍梨餅プレゼント / UCCコーヒーマシン完備
+近隣大浴場「誠の湯」入浴券プレゼント
+京都駅からのタクシー迎車サービス
+3ヶ国語対応（日英中）
+日替わり和朝食（一部プラン）
+日本最古の公許花街「島原」の歴史的ロケーション
+電話：075-741-7622（9〜17時）`;
+
+function sel(btn, gridId) {
+  document.querySelectorAll(`#${gridId} .selector-btn`).forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function getVal(gridId) {
+  return document.querySelector(`#${gridId} .selector-btn.active`)?.dataset.val || '';
+}
+
+function buildPrompt(type, theme, season, target, extra) {
+  return `あなたはMEOの専門コンサルタントです。以下のホテル情報と条件をもとに、Google マップ ビジネスプロフィールの「${type}」投稿文を1件作成してください。
+
+${HOTEL}
+
+【投稿条件】
+投稿タイプ：${type}
+メインテーマ：${theme}
+シーズン・時期：${season}
+ターゲット客層：${target}${extra ? `\n追加情報：${extra}` : ''}
+
+【投稿文の要件】
+1. 文字数は300〜500文字以内（Google MAP投稿の最適文字数）
+2. 冒頭1〜2行で検索ユーザーの興味を引くキャッチコピーを入れる
+3. このホテルならではの強み（ペット可・新選組ゆかりの地・温泉徒歩1分など）を自然に盛り込む
+4. ターゲット客層に響く言葉・ベネフィットを中心に書く
+5. シーズンに合わせた季語・情景描写を加える
+6. 絵文字を適切に使い（多すぎず）、視認性を高める
+7. 末尾に関連ハッシュタグを5〜7個つける（例：#京都ホテル #大型犬OK など）
+8. 「ご予約はプロフィールのリンクから」などのCTAを含める
+9. 読んだ人が「ここに泊まりたい」と感じる温かみ・情緒のある文体にする
+${type === '特典・オファー' ? '10. 特典の内容・有効期限の記載欄（◯月◯日まで）を必ず設ける' : type === 'イベント' ? '10. イベント名・開催日・内容を明記する構成にする' : ''}
+
+投稿文のみ出力してください。説明文・前置きは不要です。`;
+}
+
+async function generate() {
+  const type   = getVal('type-grid');
+  const theme  = getVal('theme-grid');
+  const season = getVal('season-grid');
+  const target = getVal('target-grid');
+  const extra  = document.getElementById('extra-info').value.trim();
+  const prompt = buildPrompt(type, theme, season, target, extra);
+
+  const outputBox  = document.getElementById('output-box');
+  const outputText = document.getElementById('output-text');
+  const errorMsg   = document.getElementById('error-msg');
+  const loading    = document.getElementById('loading-wrap');
+  const charCount  = document.getElementById('char-count');
+  const genBtn     = document.getElementById('gen-btn');
+  const copyBtn    = document.getElementById('copy-btn');
+
+  outputBox.classList.add('visible');
+  outputText.textContent = '';
+  errorMsg.textContent = '';
+  charCount.textContent = '';
+  copyBtn.style.display = 'none';
+  loading.classList.add('active');
+  genBtn.disabled = true;
+
+  try {
+    const res = await fetch('/.netlify/functions/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+
+    loading.classList.remove('active');
+    outputText.textContent = data.text;
+    copyBtn.style.display = 'block';
+
+    const len = data.text.length;
+    charCount.textContent = `${len} 文字`;
+    charCount.className = 'char-count' + (len > 1500 ? ' over' : '');
+
+  } catch (e) {
+    loading.classList.remove('active');
+    errorMsg.textContent = '⚠ 生成に失敗しました。時間をおいて再度お試しください。\n' + e.message;
+  }
+
+  genBtn.disabled = false;
+}
+
+function copyPost() {
+  const t = document.getElementById('output-text').textContent;
+  if (!t) return;
+  navigator.clipboard.writeText(t).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ コピー済';
+    setTimeout(() => btn.textContent = 'コピー', 2000);
+  });
+}
+</script>
+</body>
+</html>
